@@ -41,3 +41,9 @@ npx expo export --platform android
 Home now previews a trimmed search query and offers a Clear button. Every category remains visible while you type. Four campus categories come from a typed array and share one card component. Tapping a card shows an alert with the selected category.
 
 [Assignment 2 tag](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-2) · [Search preview](docs/submissions/assignment-2/search.png) · [Category grid](docs/submissions/assignment-2/categories.png) · [Demo](docs/submissions/assignment-2/demo.mp4)
+
+## Assignment 3
+
+Each category card opens a shared detail screen. The route ID determines the title and content, and an unknown ID shows a recovery message. Back returns to Home.
+
+[Assignment 3 tag](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-3) · [Category detail](docs/submissions/assignment-3/category.png) · [Invalid category](docs/submissions/assignment-3/invalid-category.png) · [Demo](docs/submissions/assignment-3/demo.mp4)
