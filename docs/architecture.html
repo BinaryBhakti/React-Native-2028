@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusStore Architecture</title>
+<style>
+  :root { color-scheme: light; font: 17px/1.6 system-ui; color: #183b31; background: #f6f4eb; }
+  body { max-width: 54rem; margin: auto; padding: 1.5rem; }
+  section { margin-block: 2rem; }
+  details { background: white; border-radius: .75rem; margin-block: .5rem; padding: .65rem 1rem; }
+  summary { cursor: pointer; font-weight: 650; }
+  a { color: #215c48; }
+  input { padding: .5rem; width: min(90%, 24rem); font: inherit; }
+  code { overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>CampusStore architecture</h1>
+  <p>Assignment 1 introduces a static storefront for students browsing campus essentials.</p>
+  <section>
+    <h2>System map</h2>
+    <p><a href="#router">Expo entry and root Stack</a> → <a href="#tabs">Tabs</a> → <a href="#home">Home</a></p>
+    <details id="router"><summary>Root Stack</summary><p>Expo Router loads the root layout in <code>src/app/_layout.tsx</code>.</p></details>
+    <details id="tabs"><summary>Tabs</summary><p>The tabs layout chooses NativeTabs on mobile and Expo Router UI tabs on web.</p></details>
+    <details id="home"><summary>Home</summary><p>A SafeAreaView wraps a ScrollView with campus branding, a search field and a category introduction.</p></details>
+  </section>
+  <section>
+    <h2>Home flow</h2>
+    <details name="flow" open><summary>1. Open the app</summary><p>Expo entry → root Stack → Home tab.</p></details>
+    <details name="flow"><summary>2. Type in search</summary><p>Tap field → native TextInput accepts text for the current screen.</p></details>
+    <details name="flow"><summary>3. Browse the introduction</summary><p>Swipe up when space is limited → ScrollView reveals the category introduction.</p></details>
+  </section>
+  <section>
+    <h2>Roles, data, privacy and cost</h2>
+    <p>Students use the same Home without signing in or granting device permissions. The screen uses static copy and keeps typed search text in the input. Home makes no backend requests and has no service charges. Search filtering and category cards are later milestones.</p>
+  </section>
+  <section>
+    <h2>Code map</h2>
+    <label for="query">Filter by path or purpose</label><br>
+    <input id="query" type="search">
+    <ul id="files">
+      <li><code>app.json</code> — Expo app display name and platform configuration</li>
+      <li><code>src/app/_layout.tsx</code> — root Stack and theme</li>
+      <li><code>src/app/(tabs)/_layout.tsx</code> — Home and Explore navigation</li>
+      <li><code>src/components/app-tabs.tsx</code> and <code>app-tabs.web.tsx</code> — platform tabs</li>
+      <li><code>src/app/(tabs)/index.tsx</code> — CampusStore Home and styles</li>
+      <li><code>assignments/1.md</code> — rubric and milestone sequence</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Run and build</h2>
+    <pre><code>npm ci
+npm start
+npm run web
+npm run lint
+npx tsc --noEmit
+npx expo export --platform web</code></pre>
+    <p>Open the development server on a compatible phone or emulator. A web export uses Expo Router’s server output.</p>
+  </section>
+  <section>
+    <h2>Change log</h2>
+    <p><time datetime="2026-12-03">2026-12-03</time> — Implemented Assignment 1 Home, removed its database dependency, and kept the web tab bar clear of the content.</p>
+  </section>
+  <section>
+    <h2>Glossary</h2>
+    <dl><dt>Safe area</dt><dd>Space that avoids system bars and screen cutouts.</dd><dt>Uncontrolled input</dt><dd>A field that holds its own text without React state.</dd><dt>Stack</dt><dd>The router container that manages screens and back navigation.</dd></dl>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', () => { document.querySelector(link.hash).open = true; });
+  });
+  document.querySelector('#query').addEventListener('input', event => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#files li').forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().includes(query);
+    });
+  });
+</script>
+</html>

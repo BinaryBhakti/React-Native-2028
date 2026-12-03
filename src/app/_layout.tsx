@@ -1,5 +1,3 @@
-import { StyleSheet, Text, View } from "react-native";
-
 import { useColorScheme } from "react-native";
 
 import { Stack, DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";

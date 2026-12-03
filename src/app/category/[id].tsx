@@ -1,4 +1,4 @@
-import {  StyleSheet, Text, View } from 'react-native'
+import {  Text, View } from 'react-native'
 
 import { useLocalSearchParams } from 'expo-router';
 
@@ -21,7 +21,7 @@ const CategoryScreen = () => {
   return (
     <SafeAreaView>
     <View>
-      <Text>Category with it's ID {id}</Text>
+      <Text>Category ID {id}</Text>
        <Text>{category?.name}</Text>
     </View>
     </SafeAreaView>
@@ -29,5 +29,3 @@ const CategoryScreen = () => {
 }
 
 export default CategoryScreen
-
-const styles = StyleSheet.create({})
