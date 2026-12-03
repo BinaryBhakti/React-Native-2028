@@ -1,7 +1,18 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
+import { showAlert } from '@/utils/show-alert';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  function openCategory(category: Category) {
+    showAlert(category.name, 'Category browsing is coming soon.');
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -18,19 +29,41 @@ export default function HomeScreen() {
 
         <View style={styles.body}>
           <Text style={styles.label}>Search campus essentials</Text>
-          <TextInput
-            accessibilityLabel="Search campus essentials"
-            placeholder="Try notebooks or snacks"
-            placeholderTextColor="#596652"
-            style={styles.input}
-            returnKeyType="done"
-          />
+          <View style={styles.searchRow}>
+            <TextInput
+              accessibilityLabel="Search campus essentials"
+              placeholder="Try notebooks or snacks"
+              placeholderTextColor="#596652"
+              style={styles.input}
+              returnKeyType="done"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setSearchQuery('')}
+                style={styles.clear}
+              >
+                <Text style={styles.clearLabel}>Clear</Text>
+              </Pressable>
+            )}
+          </View>
+          {searchQuery.trim().length > 0 && (
+            <Text style={styles.description}>Searching for: {searchQuery.trim()}</Text>
+          )}
 
           <View style={styles.categorySection}>
             <Text accessibilityRole="header" style={styles.heading}>Shop by Category</Text>
             <Text style={styles.description}>
               Find stationery for lectures, snacks for study breaks, and essentials for your room.
             </Text>
+            <View style={styles.grid}>
+              {categories.map((category) => (
+                <CategoryCard key={category.id} category={category} onPress={openCategory} />
+              ))}
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -57,7 +90,12 @@ const styles = StyleSheet.create({
   location: { color: '#ffffff', fontSize: 14, flexShrink: 1 },
   body: { paddingTop: 24, gap: 8 },
   label: { color: '#183b31', fontSize: 15, fontWeight: '700' },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  clear: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  clearLabel: { color: '#183b31', fontWeight: '700' },
   input: {
+    flex: 1,
+    minWidth: 0,
     minHeight: 52,
     borderWidth: 1,
     borderColor: '#87917e',
@@ -69,6 +107,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   categorySection: { marginTop: 24, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#b9c1ae', gap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   heading: { color: '#183b31', fontSize: 25, fontWeight: '800' },
   description: { color: '#435347', fontSize: 16, lineHeight: 24 },
 });

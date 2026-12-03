@@ -1,13 +1,4 @@
-
-import React from 'react';
-
-import {
-  View,
-  Text as RNText,
-  Image,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { Image, Pressable, StyleSheet, Text } from 'react-native';
 
 import type { Category } from '@/data/categories';
 
@@ -16,57 +7,29 @@ type CategoryCardProps = {
   onPress: (category: Category) => void;
 };
 
-export default function CategoryCard({
-  category,
-  onPress,
-}: CategoryCardProps) {
+export default function CategoryCard({ category, onPress }: CategoryCardProps) {
   return (
     <Pressable
-      style={styles.card}
-      onPress={() => onPress(category)}
       accessibilityRole="button"
       accessibilityLabel={`Browse ${category.name}`}
+      onPress={() => onPress(category)}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.imageContainer}>
-        <Image
-          source={{ uri: category.image }}
-          style={styles.image}
-          resizeMode="cover"
-          accessibilityLabel={category.name}
-        />
-      </View>
-
-      <RNText style={styles.name} numberOfLines={2}>
-        {category.name}
-      </RNText>
+      <Image source={{ uri: category.image }} style={styles.image} resizeMode="cover" />
+      <Text style={styles.name}>{category.name}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    width: '100%',
-    alignItems: 'center',
-  },
-
-  imageContainer: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 14,
-    backgroundColor: '#F3F4F6',
+    flexGrow: 1,
+    flexBasis: '45%',
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
     overflow: 'hidden',
   },
-
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-
-  name: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#18181B',
-    textAlign: 'center',
-    marginTop: 8,
-  },
+  pressed: { opacity: 0.75 },
+  image: { width: '100%', aspectRatio: 1.55, backgroundColor: '#dce7c8' },
+  name: { color: '#183b31', fontSize: 16, fontWeight: '700', padding: 12 },
 });

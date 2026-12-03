@@ -1,46 +1,28 @@
-
 export type Category = {
-    id: string;
-    name: string;
-    image: string;
-  };
-  
-  export const categories: Category[] = [
-    {
-      id: '1',
-      name: 'Dairy',
-      image:
-        'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=300',
-    },
-    {
-      id: '2',
-      name: 'Fruits',
-      image:
-        'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=300',
-    },
-    {
-      id: '3',
-      name: 'Vegetables',
-      image:
-        'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=300',
-    },
-    {
-      id: '4',
-      name: 'Bakery',
-      image:
-        'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300',
-    },
-    {
-      id: '5',
-      name: 'Snacks',
-      image:
-        'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=300',
-    },
-    {
-      id: '6',
-      name: 'Beverages',
-      image:
-        'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300',
-    },
-  ];
-  
+  id: string;
+  name: string;
+  image: string;
+};
+
+export const categories: Category[] = [
+  {
+    id: 'stationery',
+    name: 'Lecture Supplies',
+    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=500&auto=format&fit=crop',
+  },
+  {
+    id: 'snacks',
+    name: 'Study Snacks',
+    image: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500&auto=format&fit=crop',
+  },
+  {
+    id: 'bottles',
+    name: 'Refill & Go',
+    image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&auto=format&fit=crop',
+  },
+  {
+    id: 'room',
+    name: 'Dorm Essentials',
+    image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop',
+  },
+];

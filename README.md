@@ -35,3 +35,9 @@ npx tsc --noEmit
 npx expo export --platform web
 npx expo export --platform android
 ```
+
+## Assignment 2
+
+Home now previews a trimmed search query and offers a Clear button. Every category remains visible while you type. Four campus categories come from a typed array and share one card component. Tapping a card shows an alert with the selected category.
+
+[Assignment 2 tag](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-2) · [Search preview](docs/submissions/assignment-2/search.png) · [Category grid](docs/submissions/assignment-2/categories.png) · [Demo](docs/submissions/assignment-2/demo.mp4)

@@ -15,23 +15,23 @@
 </style>
 <main>
   <h1>CampusStore architecture</h1>
-  <p>Assignment 1 introduces a static storefront for students browsing campus essentials.</p>
+  <p>CampusStore helps students discover campus essentials through search preview and a category grid.</p>
   <section>
     <h2>System map</h2>
     <p><a href="#router">Expo entry and root Stack</a> → <a href="#tabs">Tabs</a> → <a href="#home">Home</a></p>
     <details id="router"><summary>Root Stack</summary><p>Expo Router loads the root layout in <code>src/app/_layout.tsx</code>.</p></details>
     <details id="tabs"><summary>Tabs</summary><p>The tabs layout chooses NativeTabs on mobile and Expo Router UI tabs on web.</p></details>
-    <details id="home"><summary>Home</summary><p>A SafeAreaView wraps a ScrollView with campus branding, a search field and a category introduction.</p></details>
+    <details id="home"><summary>Home</summary><p>A SafeAreaView wraps a ScrollView with campus branding, a controlled search field and a category grid.</p></details>
   </section>
   <section>
     <h2>Home flow</h2>
     <details name="flow" open><summary>1. Open the app</summary><p>Expo entry → root Stack → Home tab.</p></details>
-    <details name="flow"><summary>2. Type in search</summary><p>Tap field → native TextInput accepts text for the current screen.</p></details>
-    <details name="flow"><summary>3. Browse the introduction</summary><p>Swipe up when space is limited → ScrollView reveals the category introduction.</p></details>
+    <details name="flow"><summary>2. Type in search</summary><p>Tap field → TextInput updates searchQuery → a trimmed query shows a preview → Clear resets it.</p></details>
+    <details name="flow"><summary>3. Browse the introduction</summary><p>Scroll to the category grid → tap a card → its typed callback displays a category-specific alert.</p></details>
   </section>
   <section>
     <h2>Roles, data, privacy and cost</h2>
-    <p>Students use the same Home without signing in or granting device permissions. The screen uses static copy and keeps typed search text in the input. Home makes no backend requests and has no service charges. Search filtering and category cards are later milestones.</p>
+    <p>Students use the same Home without signing in or granting device permissions. Search text stays in Home state. Local catalog data drives the grid. Category photos are requested from Unsplash, while curriculum features use no backend.</p>
   </section>
   <section>
     <h2>Code map</h2>
@@ -43,6 +43,7 @@
       <li><code>src/app/(tabs)/_layout.tsx</code> — Home and Explore navigation</li>
       <li><code>src/components/app-tabs.tsx</code> and <code>app-tabs.web.tsx</code> — platform tabs</li>
       <li><code>src/app/(tabs)/index.tsx</code> — CampusStore Home and styles</li>
+      <li><code>src/data/categories.ts</code> and <code>src/components/CategoryCard.tsx</code> — category records and reusable card</li>
       <li><code>assignments/1.md</code> — rubric and milestone sequence</li>
     </ul>
   </section>
@@ -59,10 +60,11 @@ npx expo export --platform web</code></pre>
   <section>
     <h2>Change log</h2>
     <p><time datetime="2026-12-03">2026-12-03</time> — Implemented Assignment 1 Home, removed its database dependency, and kept the web tab bar clear of the content.</p>
+    <p><time datetime="2026-12-03">2026-12-03</time> — Added controlled search, a reusable category grid, and category alerts.</p>
   </section>
   <section>
     <h2>Glossary</h2>
-    <dl><dt>Safe area</dt><dd>Space that avoids system bars and screen cutouts.</dd><dt>Uncontrolled input</dt><dd>A field that holds its own text without React state.</dd><dt>Stack</dt><dd>The router container that manages screens and back navigation.</dd></dl>
+    <dl><dt>Safe area</dt><dd>Space that avoids system bars and screen cutouts.</dd><dt>Controlled input</dt><dd>A field whose value comes from React state and changes through onChangeText.</dd><dt>Stack</dt><dd>The router container that manages screens and back navigation.</dd></dl>
   </section>
 </main>
 <script>
