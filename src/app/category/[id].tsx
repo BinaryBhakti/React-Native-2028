@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
@@ -20,18 +20,33 @@ export default function CategoryScreen() {
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
       {category ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text accessibilityRole="header" style={styles.title}>{category.name}</Text>
-          <View style={styles.grid}>
-            {categoryProducts.map((product) => (
-              <View key={product.id} style={styles.cell}>
-                <ProductCard product={product} onAdd={addProduct} />
-              </View>
-            ))}
-          </View>
-        </ScrollView>
+        <FlatList
+          data={categoryProducts}
+          renderItem={({ item }) => <ProductCard product={item} onAdd={addProduct} />}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          style={styles.list}
+          columnWrapperStyle={styles.row}
+          contentContainerStyle={styles.content}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>{category.name}</Text>
+              <Text style={styles.description}>
+                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+              </Text>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>Nothing on the shelf yet</Text>
+              <Text style={styles.description}>
+                {category.name} has no products right now. Check back after the next restock.
+              </Text>
+            </View>
+          }
+        />
       ) : (
-        <View style={styles.content}>
+        <View style={[styles.content, styles.list]}>
           <Text accessibilityRole="header" style={styles.title}>Category not found</Text>
           <Text style={styles.description}>Go back to Home and choose a campus category.</Text>
         </View>
@@ -42,9 +57,12 @@ export default function CategoryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f6f4eb' },
-  content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, gap: 8 },
+  list: { width: '100%', maxWidth: 560, alignSelf: 'center' },
+  content: { padding: 20, gap: 12 },
+  header: { gap: 4 },
+  row: { gap: 12 },
   title: { color: '#183b31', fontSize: 30, fontWeight: '800' },
   description: { color: '#435347', fontSize: 16, lineHeight: 24 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
-  cell: { flexBasis: '45%', flexGrow: 1 },
+  empty: { backgroundColor: '#ffffff', borderRadius: 16, padding: 20, gap: 6 },
+  emptyTitle: { color: '#183b31', fontSize: 18, fontWeight: '700' },
 });

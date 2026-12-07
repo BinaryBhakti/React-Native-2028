@@ -10,6 +10,7 @@ CampusStore is an Expo app for browsing campus essentials. Assignment 1 adds the
 | 2 | Controlled search, typed category grid, card alerts | [assignment-2](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-2) | [Search](docs/submissions/assignment-2/search.png) · [Categories](docs/submissions/assignment-2/categories.png) | [Video](docs/submissions/assignment-2/demo.mp4) |
 | 3 | Dynamic category route, back navigation, unknown-ID message | [assignment-3](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-3) | [Category](docs/submissions/assignment-3/category.png) · [Invalid ID](docs/submissions/assignment-3/invalid-category.png) | [Video](docs/submissions/assignment-3/demo.mp4) |
 | 4 | Typed product catalog, ProductCard, ADD alert | [assignment-4](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-4) | [Lecture Supplies](docs/submissions/assignment-4/products.png) · [Study Snacks](docs/submissions/assignment-4/snacks.png) | [Video](docs/submissions/assignment-4/demo.mp4) |
+| 5 | Two-column FlatList catalog, empty and not-found states | [assignment-5](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-5) | [Catalog](docs/submissions/assignment-5/catalog.png) · [Empty category](docs/submissions/assignment-5/empty-category.png) · [Invalid ID](docs/submissions/assignment-5/invalid-category.png) | [Video](docs/submissions/assignment-5/demo.mp4) |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -64,3 +65,71 @@ Each category card opens a shared detail screen. The route ID determines the tit
 Each detail screen filters a typed catalog by category ID. Eight campus products use one card component with image, pack size, rupee price, and an ADD button. ADD names the product in a cart-coming-soon alert.
 
 [Assignment 4 tag](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-4) · [Lecture Supplies](docs/submissions/assignment-4/products.png) · [Study Snacks](docs/submissions/assignment-4/snacks.png) · [Demo](docs/submissions/assignment-4/demo.mp4)
+
+## Assignment 5
+
+The category screen now renders products in a two-column `FlatList`. A header shows the category name and the item count. A valid category with no products shows a "Nothing on the shelf yet" card. An unknown ID shows a different "Category not found" view. ADD still shows only an alert for that product.
+
+[Assignment 5 tag](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-5) · [Catalog](docs/submissions/assignment-5/catalog.png) · [Empty category](docs/submissions/assignment-5/empty-category.png) · [Invalid category](docs/submissions/assignment-5/invalid-category.png) · [Demo](docs/submissions/assignment-5/demo.mp4)
+
+### Navigation flow
+
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  →  Home · Explore
+│     Home: search preview → tap a category card
+│        └── router.push('/category/[id]')
+└── category/[id]  →  FlatList of that category's products
+      ├── ADD  →  alert: "<product> — Cart is coming soon."
+      ├── zero products  →  ListEmptyComponent
+      ├── unknown id  →  "Category not found"
+      └── Back  →  Home
+```
+
+### Folder tree
+
+```text
+src/
+  app/
+    _layout.tsx           root Stack
+    (tabs)/
+      _layout.tsx         tabs
+      index.tsx           Home: search + category grid
+      explore.tsx
+    category/
+      [id].tsx            dynamic category screen (FlatList)
+  components/
+    CategoryCard.tsx
+    ProductCard.tsx
+  data/
+    categories.ts
+    products.ts
+  utils/
+    show-alert.ts         native Alert (show-alert.web.ts for web)
+```
+
+### TypeScript models
+
+```ts
+type Category = { id: string; name: string; image: string };
+
+type Product = {
+  id: string;
+  categoryId: string; // matches Category.id
+  name: string;
+  price: number;      // ₹ added in the UI
+  quantity: string;
+  image: string;
+};
+```
+
+### Test scenarios
+
+| Scenario | Expected result |
+|---|---|
+| Type in Home search, then tap Clear | "Searching for: …" appears, then the field and preview clear |
+| Tap each of the 4 categories | The matching title appears, with only that category's products in two columns |
+| Tap ADD on a product | An alert names that product and says the cart is coming soon |
+| Category with zero products (tested with a temporary empty category) | The header shows "0 items" and the "Nothing on the shelf yet" card appears |
+| Open `/category/999` | "Category not found" appears, with no crash |
+| Press Back on a category screen | Returns to Home, and the tabs are still there |
