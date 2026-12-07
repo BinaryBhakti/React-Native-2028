@@ -22,17 +22,18 @@
     <details id="router"><summary>Root Stack</summary><p>Expo Router loads the root layout in <code>src/app/_layout.tsx</code>.</p></details>
     <details id="tabs"><summary>Tabs</summary><p>The tabs layout chooses NativeTabs on mobile and Expo Router UI tabs on web.</p></details>
     <details id="home"><summary>Home</summary><p>A SafeAreaView wraps a ScrollView with campus branding, a controlled search field and a category grid.</p></details>
-    <details id="category"><summary>Category</summary><p>A root Stack screen reads the category ID to show the selected name or a recovery message.</p></details>
+    <details id="category"><summary>Category</summary><p>A root Stack screen reads the category ID to show a filtered list of products or a recovery message.</p></details>
   </section>
   <section>
     <h2>Home flow</h2>
     <details name="flow" open><summary>1. Open the app</summary><p>Expo entry → root Stack → Home tab.</p></details>
     <details name="flow"><summary>2. Type in search</summary><p>Tap field → TextInput updates searchQuery → a trimmed query shows a preview → Clear resets it.</p></details>
     <details name="flow"><summary>3. Browse the introduction</summary><p>Scroll to the category grid → tap a card → Router pushes /category/[id] → find looks up the record. Back returns to Home.</p></details>
+    <details name="flow"><summary>4. Inspect a product</summary><p>Filter the catalog by categoryId → map results to ProductCards → ADD shows a product-specific alert.</p></details>
   </section>
   <section>
     <h2>Roles, data, privacy and cost</h2>
-    <p>Students use the same Home without signing in or granting device permissions. Search text stays in Home state. Local catalog data drives the grid. Category photos are requested from Unsplash, while curriculum features use no backend.</p>
+    <p>Students use the same Home without signing in or granting device permissions. Search text stays in Home state. Local category and product data drive the grids. Photos are requested from Unsplash, while curriculum features use no backend.</p>
   </section>
   <section>
     <h2>Code map</h2>
@@ -45,7 +46,8 @@
       <li><code>src/components/app-tabs.tsx</code> and <code>app-tabs.web.tsx</code> — platform tabs</li>
       <li><code>src/app/(tabs)/index.tsx</code> — CampusStore Home and styles</li>
       <li><code>src/data/categories.ts</code> and <code>src/components/CategoryCard.tsx</code> — category records and reusable card</li>
-      <li><code>src/app/category/[id].tsx</code> — dynamic detail route and unknown-ID handling</li>
+      <li><code>src/app/category/[id].tsx</code> — dynamic detail route, product filtering and unknown-ID handling</li>
+      <li><code>src/data/products.ts</code> and <code>src/components/ProductCard.tsx</code> — typed product catalog and ADD callback</li>
       <li><code>assignments/1.md</code> — rubric and milestone sequence</li>
     </ul>
   </section>
@@ -64,6 +66,8 @@ npx expo export --platform web</code></pre>
     <p><time datetime="2026-12-03">2026-12-03</time> — Implemented Assignment 1 Home, removed its database dependency, and kept the web tab bar clear of the content.</p>
     <p><time datetime="2026-12-03">2026-12-03</time> — Added controlled search, a reusable category grid, and category alerts.</p>
     <p><time datetime="2026-12-03">2026-12-03</time> — Routed category taps to a shared Stack screen with back navigation and an unknown-ID message.</p>
+    <p><time datetime="2026-12-03">2026-12-03</time> — Added eight local products and reusable cards with category filtering and product-specific ADD alerts.</p>
+    <p><time datetime="2026-12-07">2026-12-07</time> — Added an assignment solutions table to the top of the README.</p>
   </section>
   <section>
     <h2>Glossary</h2>
