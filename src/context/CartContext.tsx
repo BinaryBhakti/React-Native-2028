@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -8,17 +9,24 @@ import {
 import type { CartItem } from '@/types/cart';
 import type { Product } from '@/types/product';
 
+// 1. Define the Context Type
 type CartContextType = {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
+  totalItems: number;
+  totalAmount: number;
 };
 
+// 2. Create Context
 const CartContext = createContext<
   CartContextType | undefined
 >(undefined);
 
+// 3. Create Provider
 export function CartProvider({
   children,
 }: {
@@ -26,7 +34,7 @@ export function CartProvider({
 }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
-  // Add a new product or increment its count
+  // Add a product or increase its quantity
   const addToCart = (product: Product) => {
     setCartItems((prev) => {
       const existingItem = prev.find(
@@ -51,7 +59,7 @@ export function CartProvider({
     });
   };
 
-  // NEW: Decrease quantity or remove product
+  // Decrease quantity or remove product if count becomes 0
   const decrementQuantity = (productId: string) => {
     setCartItems((prev) =>
       prev
@@ -64,7 +72,7 @@ export function CartProvider({
     );
   };
 
-  // NEW: Get current product count
+  // Get the current quantity of a specific product
   const getProductCount = (productId: string) => {
     const item = cartItems.find(
       (item) => item.product.id === productId
@@ -73,6 +81,34 @@ export function CartProvider({
     return item?.count ?? 0;
   };
 
+  // NEW: Remove a product completely from the cart
+  const removeFromCart = (productId: string) => {
+    setCartItems((prev) =>
+      prev.filter(
+        (item) => item.product.id !== productId
+      )
+    );
+  };
+
+  // NEW: Remove all products from the cart
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
+  // NEW: Calculate total number of items
+  const totalItems = cartItems.reduce(
+    (total, item) => total + item.count,
+    0
+  );
+
+  // NEW: Calculate total cart amount
+  const totalAmount = cartItems.reduce(
+    (total, item) =>
+      total + item.product.price * item.count,
+    0
+  );
+
+  // 4. Expose state and functionalities
   return (
     <CartContext.Provider
       value={{
@@ -80,6 +116,10 @@ export function CartProvider({
         addToCart,
         decrementQuantity,
         getProductCount,
+        removeFromCart,
+        clearCart,
+        totalItems,
+        totalAmount,
       }}
     >
       {children}
@@ -87,6 +127,7 @@ export function CartProvider({
   );
 }
 
+// 5. Custom Hook to consume CartContext
 export function useCart() {
   const context = useContext(CartContext);
 
