@@ -1,14 +1,39 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+
+import { supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(supabase !== null);
+  const [error, setError] = useState(supabase ? '' : 'Supabase is not configured. Check your .env file.');
   const router = useRouter();
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+
+    supabase
+      .from('category')
+      .select('id,name,image')
+      .order('id')
+      .then(({ data, error: requestError }) => {
+        if (!active) return;
+        if (requestError) setError(requestError.message);
+        else setCategories(data.map((row) => ({ ...row, id: String(row.id) })));
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function openCategory(category: Category) {
     router.push({ pathname: '/category/[id]', params: { id: category.id } });
@@ -60,6 +85,13 @@ export default function HomeScreen() {
             <Text style={styles.description}>
               Find stationery for lectures, snacks for study breaks, and essentials for your room.
             </Text>
+            {loading && <Text style={styles.description}>Loading categories…</Text>}
+            {error !== '' && (
+              <Text accessibilityRole="alert" style={styles.error}>Could not load categories. {error}</Text>
+            )}
+            {!loading && error === '' && categories.length === 0 && (
+              <Text style={styles.description}>No categories yet. Check back after the next restock.</Text>
+            )}
             <View style={styles.grid}>
               {categories.map((category) => (
                 <CategoryCard key={category.id} category={category} onPress={openCategory} />
@@ -111,4 +143,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   heading: { color: '#183b31', fontSize: 25, fontWeight: '800' },
   description: { color: '#435347', fontSize: 16, lineHeight: 24 },
+  error: { color: '#9b2c1f', fontSize: 16, lineHeight: 24 },
 });

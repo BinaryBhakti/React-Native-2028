@@ -1,6 +1,6 @@
 # CampusStore
 
-CampusStore is an Expo app for browsing campus essentials. Its Supabase catalogue is being set up; the app still uses local data.
+CampusStore is an Expo app for browsing campus essentials. Home categories come from a read-only Supabase catalogue.
 
 ## Assignment solutions
 
@@ -14,6 +14,7 @@ CampusStore is an Expo app for browsing campus essentials. Its Supabase catalogu
 | 6 | Relational schema, constraints, RLS | [assignment-6](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-6) | [Schema evidence](docs/submissions/assignment-6/schema-evidence.md) | — |
 | 7 | Seeded catalogue and SQL queries | [assignment-7](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-7) | [Query results](docs/submissions/assignment-7/query-results.md) | — |
 | 8 | Read-only Data API and Postman tests | [assignment-8](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-8) | [API evidence](docs/submissions/assignment-8/api-evidence.md) | — |
+| 9 | Live Home categories from Supabase | [assignment-9](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-9) | [Live Home](docs/submissions/assignment-9/home.png) · [Request error](docs/submissions/assignment-9/error.png) | [Video](docs/submissions/assignment-9/demo.mp4) |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -21,8 +22,16 @@ Each tag is a snapshot of the code at submission. `main` always has the latest w
 
 ```sh
 npm ci
+cp .env.example .env   # then fill in the two values below
 npm start
 ```
+
+| Variable | Value |
+|---|---|
+| `EXPO_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_KEY` | The **publishable** key, never the secret or service-role key |
+
+Set up the database first (see [Assignments 6–8](#assignment-6)). Restart with `npx expo start -c` after changing `.env`.
 
 Open the project on a compatible phone or emulator from the Expo CLI, or run `npm run web` for a browser preview.
 
@@ -193,3 +202,9 @@ Three separate controls protect the catalogue:
 The publishable key only identifies the project, so it is safe inside the app. The database password and the secret or service-role key bypass these controls and must never ship in a client.
 
 To run the collection, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in a Postman environment. It reads both tables, tries a no-op price update with the guest key, expects 401 or 403, and checks that the price is unchanged. [Results](docs/submissions/assignment-8/api-evidence.md).
+
+## Assignment 9
+
+Home loads categories from Supabase once per mount and converts numeric IDs to strings for navigation. Loading, request error, missing configuration and empty catalogue each show their own message.
+
+At this tag the category screen still used local products with IDs matched to the database. Study Gear exists only in the database, so opening it there shows "Category not found". Assignment 10 removed them.

@@ -10,7 +10,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'grid-notebook',
-    categoryId: 'stationery',
+    categoryId: '4',
     name: 'Grid Notebook',
     price: 79,
     quantity: 'A5 · 120 pages',
@@ -18,7 +18,7 @@ export const products: Product[] = [
   },
   {
     id: 'fine-tip-pen',
-    categoryId: 'stationery',
+    categoryId: '4',
     name: 'Fine-Tip Study Pen',
     price: 35,
     quantity: '1 pen · 0.5 mm',
@@ -26,7 +26,7 @@ export const products: Product[] = [
   },
   {
     id: 'trail-mix',
-    categoryId: 'snacks',
+    categoryId: '5',
     name: 'Library Trail Mix',
     price: 59,
     quantity: '80 g pouch',
@@ -34,7 +34,7 @@ export const products: Product[] = [
   },
   {
     id: 'study-chips',
-    categoryId: 'snacks',
+    categoryId: '5',
     name: 'Study Break Chips',
     price: 30,
     quantity: '45 g bag',
@@ -42,7 +42,7 @@ export const products: Product[] = [
   },
   {
     id: 'refill-bottle',
-    categoryId: 'bottles',
+    categoryId: '6',
     name: 'Campus Refill Bottle',
     price: 349,
     quantity: '750 ml',
@@ -50,7 +50,7 @@ export const products: Product[] = [
   },
   {
     id: 'pocket-bottle',
-    categoryId: 'bottles',
+    categoryId: '6',
     name: 'Pocket Water Bottle',
     price: 229,
     quantity: '400 ml',
@@ -58,7 +58,7 @@ export const products: Product[] = [
   },
   {
     id: 'reading-light',
-    categoryId: 'room',
+    categoryId: '7',
     name: 'Bedside Reading Lamp',
     price: 649,
     quantity: '1 lamp',
@@ -66,7 +66,7 @@ export const products: Product[] = [
   },
   {
     id: 'dorm-tote',
-    categoryId: 'room',
+    categoryId: '7',
     name: 'Dorm Laundry Tote',
     price: 249,
     quantity: '1 tote · 30 L',
