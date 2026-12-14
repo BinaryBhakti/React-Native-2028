@@ -1,6 +1,6 @@
 # CampusStore
 
-CampusStore is an Expo app for browsing campus essentials. Home categories come from a read-only Supabase catalogue.
+CampusStore is an Expo app for browsing campus essentials. Categories and products come from a read-only Supabase catalogue.
 
 ## Assignment solutions
 
@@ -15,6 +15,7 @@ CampusStore is an Expo app for browsing campus essentials. Home categories come 
 | 7 | Seeded catalogue and SQL queries | [assignment-7](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-7) | [Query results](docs/submissions/assignment-7/query-results.md) | — |
 | 8 | Read-only Data API and Postman tests | [assignment-8](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-8) | [API evidence](docs/submissions/assignment-8/api-evidence.md) | — |
 | 9 | Live Home categories from Supabase | [assignment-9](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-9) | [Live Home](docs/submissions/assignment-9/home.png) · [Request error](docs/submissions/assignment-9/error.png) | [Video](docs/submissions/assignment-9/demo.mp4) |
+| 10 | Live category products, odd-count grid | [assignment-10](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-10) | [Odd-count grid](docs/submissions/assignment-10/odd-grid.png) · [Empty category](docs/submissions/assignment-10/empty-category.png) | [Video](docs/submissions/assignment-10/demo.mp4) |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -208,3 +209,20 @@ To run the collection, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in a Po
 Home loads categories from Supabase once per mount and converts numeric IDs to strings for navigation. Loading, request error, missing configuration and empty catalogue each show their own message.
 
 At this tag the category screen still used local products with IDs matched to the database. Study Gear exists only in the database, so opening it there shows "Category not found". Assignment 10 removed them.
+
+## Assignment 10
+
+The category screen requests the category and its products together, filtered by the server. The local arrays are gone.
+
+- Changing the route ID hides the previous category's products until the new ones arrive.
+- Loading, request error, "Category not found" and "Nothing on the shelf yet" are separate states.
+- An odd number of products gets one blank layout cell, so the last card keeps its width. The item count ignores that cell.
+- Photos are hosted by Unsplash and placehold.co. They need a network connection and could change or disappear.
+
+| Scenario | Expected result |
+|---|---|
+| Open each category | Only its own products and the right count |
+| Open `/category/99999` or `/category/abc` | "Category not found" |
+| Open a category with no products | "0 items" and "Nothing on the shelf yet" |
+| Go offline and open a category | "Could not load this category" |
+| Edit a product in Supabase, then reopen its category | The new value appears |

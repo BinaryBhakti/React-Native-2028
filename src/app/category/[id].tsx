@@ -1,11 +1,21 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import type { Category } from '@/types/category';
+import type { Product } from '@/types/product';
 import { showAlert } from '@/utils/show-alert';
+
+import { supabase } from '../../../utils/supabase';
+
+type Result = {
+  id: string;
+  category: Category | null;
+  products: Product[];
+  error: string;
+};
 
 function addProduct(product: Product) {
   showAlert(product.name, 'Cart is coming soon.');
@@ -13,17 +23,76 @@ function addProduct(product: Product) {
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function load(): Promise<Omit<Result, 'id'>> {
+      const failed = (error: string) => ({ category: null, products: [], error });
+      if (!supabase) return failed('Supabase is not configured. Check your .env file.');
+      // Category IDs are numbers, so any other text cannot match one.
+      if (!/^\d+$/.test(id)) return failed('');
+
+      const [categoryResult, productResult] = await Promise.all([
+        supabase.from('category').select('id,name,image').eq('id', id).maybeSingle(),
+        supabase
+          .from('products')
+          .select('id,name,image,category_id,quantity,price')
+          .eq('category_id', id)
+          .order('id'),
+      ]);
+      if (categoryResult.error) return failed(categoryResult.error.message);
+      if (productResult.error) return failed(productResult.error.message);
+
+      const row = categoryResult.data;
+      return {
+        category: row && { ...row, id: String(row.id) },
+        products: productResult.data.map((item) => ({
+          ...item,
+          id: String(item.id),
+          category_id: String(item.category_id),
+          price: Number(item.price),
+        })),
+        error: '',
+      };
+    }
+
+    load().then((loaded) => {
+      if (active) setResult({ id, ...loaded });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  // A result for a previous ID counts as still loading, so stale products never show.
+  const current = result?.id === id ? result : null;
+  const category = current?.category;
+  const products = current?.products ?? [];
+  // null is a layout-only cell that keeps the last card of an odd grid at half width.
+  const gridItems: (Product | null)[] = products.length % 2 === 0 ? products : [...products, null];
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      {category ? (
+      {!current ? (
+        <View style={[styles.content, styles.list]}>
+          <Text style={styles.description}>Loading products…</Text>
+        </View>
+      ) : current.error !== '' ? (
+        <View style={[styles.content, styles.list]}>
+          <Text accessibilityRole="header" style={styles.title}>Could not load this category</Text>
+          <Text accessibilityRole="alert" style={styles.description}>{current.error}</Text>
+        </View>
+      ) : category ? (
         <FlatList
-          data={categoryProducts}
-          renderItem={({ item }) => <ProductCard product={item} onAdd={addProduct} />}
-          keyExtractor={(item) => item.id}
+          data={gridItems}
+          renderItem={({ item }) =>
+            item ? <ProductCard product={item} onAdd={addProduct} /> : <View style={styles.emptyCell} />
+          }
+          keyExtractor={(item) => item?.id ?? 'empty-cell'}
           numColumns={2}
           style={styles.list}
           columnWrapperStyle={styles.row}
@@ -32,7 +101,7 @@ export default function CategoryScreen() {
             <View style={styles.header}>
               <Text accessibilityRole="header" style={styles.title}>{category.name}</Text>
               <Text style={styles.description}>
-                {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+                {products.length} {products.length === 1 ? 'item' : 'items'}
               </Text>
             </View>
           }
@@ -61,6 +130,7 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
   header: { gap: 4 },
   row: { gap: 12 },
+  emptyCell: { flex: 1, minWidth: 0 },
   title: { color: '#183b31', fontSize: 30, fontWeight: '800' },
   description: { color: '#435347', fontSize: 16, lineHeight: 24 },
   empty: { backgroundColor: '#ffffff', borderRadius: 16, padding: 20, gap: 6 },
