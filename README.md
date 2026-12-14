@@ -1,6 +1,6 @@
 # CampusStore
 
-CampusStore is an Expo app for browsing campus essentials. Assignment 1 adds the Home screen with a campus header, a search field, and a scrollable introduction to categories.
+CampusStore is an Expo app for browsing campus essentials. Its Supabase catalogue is being set up; the app still uses local data.
 
 ## Assignment solutions
 
@@ -11,6 +11,7 @@ CampusStore is an Expo app for browsing campus essentials. Assignment 1 adds the
 | 3 | Dynamic category route, back navigation, unknown-ID message | [assignment-3](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-3) | [Category](docs/submissions/assignment-3/category.png) · [Invalid ID](docs/submissions/assignment-3/invalid-category.png) | [Video](docs/submissions/assignment-3/demo.mp4) |
 | 4 | Typed product catalog, ProductCard, ADD alert | [assignment-4](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-4) | [Lecture Supplies](docs/submissions/assignment-4/products.png) · [Study Snacks](docs/submissions/assignment-4/snacks.png) | [Video](docs/submissions/assignment-4/demo.mp4) |
 | 5 | Two-column FlatList catalog, empty and not-found states | [assignment-5](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-5) | [Catalog](docs/submissions/assignment-5/catalog.png) · [Empty category](docs/submissions/assignment-5/empty-category.png) · [Invalid ID](docs/submissions/assignment-5/invalid-category.png) | [Video](docs/submissions/assignment-5/demo.mp4) |
+| 6 | Relational schema, constraints, RLS | [assignment-6](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-6) | [Schema evidence](docs/submissions/assignment-6/schema-evidence.md) | — |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -21,7 +22,7 @@ npm ci
 npm start
 ```
 
-Open the project on a compatible phone or emulator from the Expo CLI, or run `npm run web` for a browser preview. Home requires no environment variables.
+Open the project on a compatible phone or emulator from the Expo CLI, or run `npm run web` for a browser preview.
 
 ## Assignment 1
 
@@ -133,3 +134,32 @@ type Product = {
 | Category with zero products (tested with a temporary empty category) | The header shows "0 items" and the "Nothing on the shelf yet" card appears |
 | Open `/category/999` | "Category not found" appears, with no crash |
 | Press Back on a category screen | Returns to Home, and the tabs are still there |
+
+## Assignment 6
+
+[Brief for assignments 6–10](assignments/2.md) · [schema.sql](database/schema.sql) · [constraint-checks.sql](database/constraint-checks.sql)
+
+One category has many products, and each product belongs to exactly one category:
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCTS : contains
+    CATEGORY {
+        bigint id PK
+        text name UK
+        text image
+        timestamptz created_at
+    }
+    PRODUCTS {
+        bigint id PK
+        bigint category_id FK
+        text name
+        text quantity
+        numeric price
+        text image
+        boolean is_available
+        timestamptz created_at
+    }
+```
+
+`products.category_id` must match a real category, and a category that still has products cannot be deleted. Prices cannot be negative. RLS is on for both tables. `constraint-checks.sql` tries each kind of bad row, expects a rejection, and rolls everything back. [Results](docs/submissions/assignment-6/schema-evidence.md).
