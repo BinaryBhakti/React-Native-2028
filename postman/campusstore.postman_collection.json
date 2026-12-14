@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "CampusStore Data API",
+    "description": "Run in order. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in a Postman environment. Never use a secret or service-role key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "All categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test('returns rows', () => pm.expect(rows).to.not.be.empty);",
+              "pm.collectionVariables.set('category_id', rows[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/category?select=id,name,image&order=id"
+      }
+    },
+    {
+      "name": "All products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test('returns rows', () => pm.expect(rows).to.not.be.empty);",
+              "pm.test('only available products are visible', () => pm.expect(rows.every((row) => row.is_available)).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=*&order=id"
+      }
+    },
+    {
+      "name": "Products in one category",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test('returns rows', () => pm.expect(rows).to.not.be.empty);",
+              "pm.test('all rows match the category', () => pm.expect(rows.every((row) => String(row.category_id) === String(pm.collectionVariables.get('category_id')))).to.be.true);",
+              "pm.collectionVariables.set('product_id', rows[0].id);",
+              "pm.collectionVariables.set('product_price', rows[0].price);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,category_id,price&category_id=eq.{{category_id}}&order=id"
+      }
+    },
+    {
+      "name": "Products below ₹100, cheapest first",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test('returns rows', () => pm.expect(rows).to.not.be.empty);",
+              "const prices = rows.map((row) => row.price);",
+              "pm.test('prices are below 100 and ascending', () => {",
+              "  pm.expect(prices.every((price) => price < 100)).to.be.true;",
+              "  pm.expect(prices).to.eql([...prices].sort((a, b) => a - b));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=name,price&price=lt.100&order=price.asc"
+      }
+    },
+    {
+      "name": "Guest price update is denied",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('write is denied', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?id=eq.{{product_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"price\": {{product_price}} }"
+        }
+      }
+    },
+    {
+      "name": "Product is unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test('price is unchanged', () => pm.expect(String(rows[0].price)).to.equal(String(pm.collectionVariables.get('product_price'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=id,price&id=eq.{{product_id}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "category_id",
+      "value": ""
+    },
+    {
+      "key": "product_id",
+      "value": ""
+    },
+    {
+      "key": "product_price",
+      "value": ""
+    }
+  ]
+}

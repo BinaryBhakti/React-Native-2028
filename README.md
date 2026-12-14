@@ -13,6 +13,7 @@ CampusStore is an Expo app for browsing campus essentials. Its Supabase catalogu
 | 5 | Two-column FlatList catalog, empty and not-found states | [assignment-5](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-5) | [Catalog](docs/submissions/assignment-5/catalog.png) · [Empty category](docs/submissions/assignment-5/empty-category.png) · [Invalid ID](docs/submissions/assignment-5/invalid-category.png) | [Video](docs/submissions/assignment-5/demo.mp4) |
 | 6 | Relational schema, constraints, RLS | [assignment-6](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-6) | [Schema evidence](docs/submissions/assignment-6/schema-evidence.md) | — |
 | 7 | Seeded catalogue and SQL queries | [assignment-7](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-7) | [Query results](docs/submissions/assignment-7/query-results.md) | — |
+| 8 | Read-only Data API and Postman tests | [assignment-8](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-8) | [API evidence](docs/submissions/assignment-8/api-evidence.md) | — |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -178,3 +179,17 @@ The seed adds 5 categories and 17 products. It looks up category IDs by name and
 | Below ₹100 | 5 products, cheapest is Study Break Chips at ₹30 |
 | Count per category | Lecture Supplies 3, Study Snacks 4, Refill & Go 3, Dorm Essentials 3, Study Gear 4 |
 | Image update | Changes only Fine-Tip Study Pen |
+
+## Assignment 8
+
+[permissions.sql](database/permissions.sql) · [Postman collection](postman/campusstore.postman_collection.json)
+
+Three separate controls protect the catalogue:
+
+- **Table exposure** decides whether the Data API offers a table at all.
+- **Grants** decide which operations a role may try. `anon` and `authenticated` have SELECT only.
+- **RLS policies** decide which rows an allowed operation sees. Products with `is_available = false` are hidden.
+
+The publishable key only identifies the project, so it is safe inside the app. The database password and the secret or service-role key bypass these controls and must never ship in a client.
+
+To run the collection, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in a Postman environment. It reads both tables, tries a no-op price update with the guest key, expects 401 or 403, and checks that the price is unchanged. [Results](docs/submissions/assignment-8/api-evidence.md).
