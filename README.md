@@ -1,6 +1,6 @@
 # CampusStore
 
-CampusStore is an Expo app for browsing campus essentials. Categories and products come from a read-only Supabase catalogue.
+CampusStore is an Expo app for browsing campus essentials. Categories and products come from a read-only Supabase catalogue, and an in-memory cart keeps a running total.
 
 ## Assignment solutions
 
@@ -16,6 +16,7 @@ CampusStore is an Expo app for browsing campus essentials. Categories and produc
 | 8 | Read-only Data API and Postman tests | [assignment-8](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-8) | [API evidence](docs/submissions/assignment-8/api-evidence.md) | — |
 | 9 | Live Home categories from Supabase | [assignment-9](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-9) | [Live Home](docs/submissions/assignment-9/home.png) · [Request error](docs/submissions/assignment-9/error.png) | [Video](docs/submissions/assignment-9/demo.mp4) |
 | 10 | Live category products, odd-count grid | [assignment-10](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-10) | [Odd-count grid](docs/submissions/assignment-10/odd-grid.png) · [Empty category](docs/submissions/assignment-10/empty-category.png) | [Video](docs/submissions/assignment-10/demo.mp4) |
+| Class 5 | Cart context, floating cart bar, cart screen | [main](src/app/cart.tsx) | [Cart bar](docs/submissions/class-5/cart-bar.png) · [Cart screen](docs/submissions/class-5/cart.png) | [Video](docs/submissions/class-5/demo.mp4) |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -226,3 +227,13 @@ The category screen requests the category and its products together, filtered by
 | Open a category with no products | "0 items" and "Nothing on the shelf yet" |
 | Go offline and open a category | "Could not load this category" |
 | Edit a product in Supabase, then reopen its category | The new value appears |
+
+## Class 5: cart
+
+[Brief](in-class-feature-additions/01-cart-functionality.md) · [CartContext](src/context/CartContext.tsx) · [FloatingCartBar](src/components/FloatingCartBar.tsx) · [Cart screen](src/app/cart.tsx)
+
+This replaces the ADD alert from assignments 4–10. `CartContext.tsx` comes from the class repository. The bar, cart screen and quantity controls are CampusStore's own.
+
+**Shared state:** one `CartProvider` in the root layout wraps every screen, so the category and cart screens read the same `cartItems`. Going back does not reset it, and reloading the app does.
+
+**Derived state:** `totalItems` and `totalAmount` are calculated from `cartItems` on each render instead of being stored, so they cannot get out of step with the cart.

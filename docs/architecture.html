@@ -15,25 +15,36 @@
 </style>
 <main>
   <h1>CampusStore architecture</h1>
-  <p>CampusStore helps students discover campus essentials through search preview, a category grid and a category detail screen.</p>
+  <p>CampusStore helps students discover campus essentials through search preview, live categories and products from Supabase, and an in-memory cart.</p>
   <section>
     <h2>System map</h2>
-    <p><a href="#router">Expo entry and root Stack</a> → <a href="#tabs">Tabs</a> → <a href="#home">Home</a> → <a href="#category">Category</a></p>
+    <p><a href="#router">Expo entry and root Stack</a> → <a href="#tabs">Tabs</a> → <a href="#home">Home</a> → <a href="#category">Category</a> → <a href="#cart">Cart</a></p>
+    <p>Home and Category → <a href="#client">Supabase client</a> → <a href="#database">Data API and PostgreSQL</a></p>
     <details id="router"><summary>Root Stack</summary><p>Expo Router loads the root layout in <code>src/app/_layout.tsx</code>.</p></details>
     <details id="tabs"><summary>Tabs</summary><p>The tabs layout chooses NativeTabs on mobile and Expo Router UI tabs on web.</p></details>
     <details id="home"><summary>Home</summary><p>A SafeAreaView wraps a ScrollView with campus branding, a controlled search field and a category grid.</p></details>
-    <details id="category"><summary>Category</summary><p>A root Stack screen reads the category ID to show a two-column FlatList of products, an empty-category card or a recovery message.</p></details>
+    <details id="category"><summary>Category</summary><p>A root Stack screen reads the category ID and requests the category and its products together. It shows a two-column FlatList, or a separate message for loading, request error, unknown category and empty category.</p></details>
+    <details id="cart"><summary>Cart</summary><p><code>CartProvider</code> wraps the root Stack and holds <code>cartItems</code> in memory. Product cards change it. The floating bar and <code>/cart</code> screen read it. Totals are calculated from the items, not stored.</p></details>
+    <details id="client"><summary>Supabase client</summary><p><code>utils/supabase.ts</code> builds one client from the two <code>EXPO_PUBLIC_</code> variables. Without them it is null and the screens show a configuration message.</p></details>
+    <details id="database"><summary>Data API and PostgreSQL</summary><p><code>category</code> has many <code>products</code> through <code>products.category_id</code>. A category with products cannot be deleted, and prices cannot be negative.</p></details>
   </section>
   <section>
     <h2>Home flow</h2>
-    <details name="flow" open><summary>1. Open the app</summary><p>Expo entry → root Stack → Home tab.</p></details>
+    <details name="flow" open><summary>1. Open the app</summary><p>Expo entry → root Stack → Home tab → request categories → show the grid, an error or an empty message.</p></details>
     <details name="flow"><summary>2. Type in search</summary><p>Tap field → TextInput updates searchQuery → a trimmed query shows a preview → Clear resets it.</p></details>
-    <details name="flow"><summary>3. Browse the introduction</summary><p>Scroll to the category grid → tap a card → Router pushes /category/[id] → find looks up the record. Back returns to Home.</p></details>
-    <details name="flow"><summary>4. Inspect a product</summary><p>Filter the catalog by categoryId → render them in a two-column FlatList → zero results show an empty card → ADD shows a product-specific alert.</p></details>
+    <details name="flow"><summary>3. Browse the introduction</summary><p>Scroll to the category grid → tap a card → Router pushes /category/[id]. Back returns to Home.</p></details>
+    <details name="flow"><summary>4. Inspect a product</summary><p>Supabase filters products by category_id → render them in a two-column FlatList → an odd count adds one blank layout cell → zero results show an empty card.</p></details>
+    <details name="flow"><summary>5. Fill the cart</summary><p>ADD puts one unit in the cart → the button becomes − and + → the floating bar shows units and total → View Cart opens /cart → Back keeps the cart. Reloading the app empties it.</p></details>
   </section>
   <section>
     <h2>Roles, data, privacy and cost</h2>
-    <p>Students use the same Home without signing in or granting device permissions. Search text stays in Home state. Local category and product data drive the grids. Photos are requested from Unsplash, while curriculum features use no backend.</p>
+    <p>Students use the app without signing in or granting device permissions. Search text and the cart stay in memory on the device.</p>
+    <ul>
+      <li><strong>Guest (<code>anon</code>) and <code>authenticated</code>:</strong> can read categories and available products. They cannot insert, update or delete.</li>
+      <li><strong>Project owner:</strong> edits the catalogue in the Supabase dashboard.</li>
+      <li><strong>Keys:</strong> only the publishable key is in the app. <code>.env</code> is ignored by Git.</li>
+      <li><strong>Limits:</strong> photos load from Unsplash and placehold.co and may change. Supabase free projects pause when unused.</li>
+    </ul>
   </section>
   <section>
     <h2>Code map</h2>
@@ -45,20 +56,29 @@
       <li><code>src/app/(tabs)/_layout.tsx</code> — Home and Explore navigation</li>
       <li><code>src/components/app-tabs.tsx</code> and <code>app-tabs.web.tsx</code> — platform tabs</li>
       <li><code>src/app/(tabs)/index.tsx</code> — CampusStore Home and styles</li>
-      <li><code>src/data/categories.ts</code> and <code>src/components/CategoryCard.tsx</code> — category records and reusable card</li>
-      <li><code>src/app/category/[id].tsx</code> — dynamic detail route, FlatList product grid, empty state and unknown-ID handling</li>
-      <li><code>src/data/products.ts</code> and <code>src/components/ProductCard.tsx</code> — typed product catalog and ADD callback</li>
-      <li><code>assignments/1.md</code> — rubric and milestone sequence</li>
+      <li><code>src/types/</code> — Category, Product and CartItem types</li>
+      <li><code>src/components/CategoryCard.tsx</code> — reusable category card</li>
+      <li><code>src/app/category/[id].tsx</code> — dynamic detail route, Supabase requests, FlatList product grid and its states</li>
+      <li><code>src/components/ProductCard.tsx</code> — product card with ADD and quantity controls</li>
+      <li><code>src/context/CartContext.tsx</code> — shared cart state, actions and totals</li>
+      <li><code>src/components/FloatingCartBar.tsx</code> and <code>src/app/cart.tsx</code> — cart summary bar and cart screen</li>
+      <li><code>utils/supabase.ts</code> — Supabase client</li>
+      <li><code>database/</code> — schema, constraint checks, seed, queries and permissions SQL</li>
+      <li><code>postman/</code> — Data API read and denied-write tests</li>
+      <li><code>assignments/</code> and <code>in-class-feature-additions/</code> — briefs and rubrics</li>
+      <li><code>docs/submissions/</code> — screenshots, demos and database test results</li>
     </ul>
   </section>
   <section>
     <h2>Run and build</h2>
     <pre><code>npm ci
+cp .env.example .env
 npm start
 npm run web
 npm run lint
 npx tsc --noEmit
 npx expo export --platform web</code></pre>
+    <p>For a new database, run <code>schema.sql</code>, <code>seed.sql</code> and <code>permissions.sql</code> in that order, then put the project URL and publishable key in <code>.env</code>.</p>
     <p>Open the development server on a compatible phone or emulator. A web export uses Expo Router’s server output.</p>
   </section>
   <section>
@@ -69,10 +89,14 @@ npx expo export --platform web</code></pre>
     <p><time datetime="2026-12-03">2026-12-03</time> — Added eight local products and reusable cards with category filtering and product-specific ADD alerts.</p>
     <p><time datetime="2026-12-07">2026-12-07</time> — Added an assignment solutions table to the top of the README.</p>
     <p><time datetime="2026-12-07">2026-12-07</time> — Assignment 5: switched the product list to a two-column FlatList with a count header and an empty-category state.</p>
+    <p><time datetime="2026-12-14">2026-12-14</time> — Merged week 3 from the class repository.</p>
+    <p><time datetime="2026-12-14">2026-12-14</time> — Assignments 6–8: added the database schema, seed, queries, read-only permissions and Postman tests, and ran them on a hosted Supabase project in Mumbai.</p>
+    <p><time datetime="2026-12-14">2026-12-14</time> — Assignments 9–10: Home and Category now load from Supabase, and the local arrays are removed.</p>
+    <p><time datetime="2026-12-14">2026-12-14</time> — Class 5: added the shared cart, floating cart bar and cart screen. ADD no longer shows an alert.</p>
   </section>
   <section>
     <h2>Glossary</h2>
-    <dl><dt>Safe area</dt><dd>Space that avoids system bars and screen cutouts.</dd><dt>Controlled input</dt><dd>A field whose value comes from React state and changes through onChangeText.</dd><dt>Stack</dt><dd>The router container that manages screens and back navigation.</dd></dl>
+    <dl><dt>Safe area</dt><dd>Space that avoids system bars and screen cutouts.</dd><dt>Controlled input</dt><dd>A field whose value comes from React state and changes through onChangeText.</dd><dt>RLS</dt><dd>Row level security: database policies that decide which rows a role can see.</dd><dt>Grant</dt><dd>Permission for a role to run an operation such as SELECT on a table.</dd><dt>Publishable key</dt><dd>A public key that identifies the Supabase project. Grants and RLS do the protecting.</dd><dt>Derived state</dt><dd>A value calculated from other state instead of being stored.</dd><dt>Stack</dt><dd>The router container that manages screens and back navigation.</dd></dl>
   </section>
 </main>
 <script>

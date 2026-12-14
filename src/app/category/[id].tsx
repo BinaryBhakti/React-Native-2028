@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import FloatingCartBar from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
-import { showAlert } from '@/utils/show-alert';
 
 import { supabase } from '../../../utils/supabase';
 
@@ -17,12 +18,9 @@ type Result = {
   error: string;
 };
 
-function addProduct(product: Product) {
-  showAlert(product.name, 'Cart is coming soon.');
-}
-
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { totalItems } = useCart();
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
@@ -77,57 +75,62 @@ export default function CategoryScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      {!current ? (
-        <View style={[styles.content, styles.list]}>
-          <Text style={styles.description}>Loading products…</Text>
-        </View>
-      ) : current.error !== '' ? (
-        <View style={[styles.content, styles.list]}>
-          <Text accessibilityRole="header" style={styles.title}>Could not load this category</Text>
-          <Text accessibilityRole="alert" style={styles.description}>{current.error}</Text>
-        </View>
-      ) : category ? (
-        <FlatList
-          data={gridItems}
-          renderItem={({ item }) =>
-            item ? <ProductCard product={item} onAdd={addProduct} /> : <View style={styles.emptyCell} />
-          }
-          keyExtractor={(item) => item?.id ?? 'empty-cell'}
-          numColumns={2}
-          style={styles.list}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.content}
-          ListHeaderComponent={
-            <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>{category.name}</Text>
-              <Text style={styles.description}>
-                {products.length} {products.length === 1 ? 'item' : 'items'}
-              </Text>
-            </View>
-          }
-          ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyTitle}>Nothing on the shelf yet</Text>
-              <Text style={styles.description}>
-                {category.name} has no products right now. Check back after the next restock.
-              </Text>
-            </View>
-          }
-        />
-      ) : (
-        <View style={[styles.content, styles.list]}>
-          <Text accessibilityRole="header" style={styles.title}>Category not found</Text>
-          <Text style={styles.description}>Go back to Home and choose a campus category.</Text>
-        </View>
-      )}
+      <View style={styles.body}>
+        {!current ? (
+          <View style={[styles.content, styles.list]}>
+            <Text style={styles.description}>Loading products…</Text>
+          </View>
+        ) : current.error !== '' ? (
+          <View style={[styles.content, styles.list]}>
+            <Text accessibilityRole="header" style={styles.title}>Could not load this category</Text>
+            <Text accessibilityRole="alert" style={styles.description}>{current.error}</Text>
+          </View>
+        ) : category ? (
+          <FlatList
+            data={gridItems}
+            renderItem={({ item }) =>
+              item ? <ProductCard product={item} /> : <View style={styles.emptyCell} />
+            }
+            keyExtractor={(item) => item?.id ?? 'empty-cell'}
+            numColumns={2}
+            style={styles.list}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={[styles.content, totalItems > 0 && styles.contentWithCartBar]}
+            ListHeaderComponent={
+              <View style={styles.header}>
+                <Text accessibilityRole="header" style={styles.title}>{category.name}</Text>
+                <Text style={styles.description}>
+                  {products.length} {products.length === 1 ? 'item' : 'items'}
+                </Text>
+              </View>
+            }
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyTitle}>Nothing on the shelf yet</Text>
+                <Text style={styles.description}>
+                  {category.name} has no products right now. Check back after the next restock.
+                </Text>
+              </View>
+            }
+          />
+        ) : (
+          <View style={[styles.content, styles.list]}>
+            <Text accessibilityRole="header" style={styles.title}>Category not found</Text>
+            <Text style={styles.description}>Go back to Home and choose a campus category.</Text>
+          </View>
+        )}
+        <FloatingCartBar />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f6f4eb' },
+  body: { flex: 1 },
   list: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   content: { padding: 20, gap: 12 },
+  contentWithCartBar: { paddingBottom: 104 }, // keeps the last row above the cart bar
   header: { gap: 4 },
   row: { gap: 12 },
   emptyCell: { flex: 1, minWidth: 0 },
