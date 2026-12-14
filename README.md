@@ -234,7 +234,7 @@ The category screen requests the category and its products together, filtered by
 
 [Brief](in-class-feature-additions/01-cart-functionality.md) · [CartContext](src/context/CartContext.tsx) · [FloatingCartBar](src/components/FloatingCartBar.tsx) · [Cart screen](src/app/cart.tsx)
 
-This replaces the ADD alert from assignments 4–10. `CartContext.tsx` comes from the class repository. The bar, cart screen and quantity controls are CampusStore's own.
+This replaces the ADD alert from assignments 4–10. `CartContext.tsx` provides the actions and totals named in the brief.
 
 **Shared state:** one `CartProvider` in the root layout wraps every screen, so the category and cart screens read the same `cartItems`. Going back does not reset it, and reloading the app does.
 
