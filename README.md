@@ -12,6 +12,7 @@ CampusStore is an Expo app for browsing campus essentials. Its Supabase catalogu
 | 4 | Typed product catalog, ProductCard, ADD alert | [assignment-4](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-4) | [Lecture Supplies](docs/submissions/assignment-4/products.png) · [Study Snacks](docs/submissions/assignment-4/snacks.png) | [Video](docs/submissions/assignment-4/demo.mp4) |
 | 5 | Two-column FlatList catalog, empty and not-found states | [assignment-5](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-5) | [Catalog](docs/submissions/assignment-5/catalog.png) · [Empty category](docs/submissions/assignment-5/empty-category.png) · [Invalid ID](docs/submissions/assignment-5/invalid-category.png) | [Video](docs/submissions/assignment-5/demo.mp4) |
 | 6 | Relational schema, constraints, RLS | [assignment-6](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-6) | [Schema evidence](docs/submissions/assignment-6/schema-evidence.md) | — |
+| 7 | Seeded catalogue and SQL queries | [assignment-7](https://github.com/BinaryBhakti/React-Native-2028/tree/assignment-7) | [Query results](docs/submissions/assignment-7/query-results.md) | — |
 
 Each tag is a snapshot of the code at submission. `main` always has the latest work. Details for each assignment are below.
 
@@ -163,3 +164,17 @@ erDiagram
 ```
 
 `products.category_id` must match a real category, and a category that still has products cannot be deleted. Prices cannot be negative. RLS is on for both tables. `constraint-checks.sql` tries each kind of bad row, expects a rejection, and rolls everything back. [Results](docs/submissions/assignment-6/schema-evidence.md).
+
+## Assignment 7
+
+[seed.sql](database/seed.sql) · [queries.sql](database/queries.sql)
+
+The seed adds 5 categories and 17 products. It looks up category IDs by name and skips rows that already exist, so it can be run again. Over-Door Hooks uses a temporary placeholder image. Compact Keyboard was first added by hand in the Table Editor, and the seed skipped it. [All results](docs/submissions/assignment-7/query-results.md).
+
+| Query | Result |
+|---|---|
+| Products in Study Snacks | 4 |
+| Name contains "bottle", any case | Campus Refill Bottle, Pocket Water Bottle |
+| Below ₹100 | 5 products, cheapest is Study Break Chips at ₹30 |
+| Count per category | Lecture Supplies 3, Study Snacks 4, Refill & Go 3, Dorm Essentials 3, Study Gear 4 |
+| Image update | Changes only Fine-Tip Study Pen |
